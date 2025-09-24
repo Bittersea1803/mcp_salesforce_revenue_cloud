@@ -161,7 +161,8 @@ def mcp_gateway_endpoint():
     slots = mcp_data_from_llm.get("slots", {})
 
     if not intent_name:
-        return jsonify({"status": "error", "message": "AI did not return an 'intent'."}), 500
+        print(f"WARNING: 'intent' key is missing in the parsed LLM JSON response. Defaulting to 'UnsupportedRequest'. LLM Raw Output: '{llm_output_text}'")
+        intent_name = "UnsupportedRequest"
 
     handler_function = MCP_HANDLERS.get(intent_name)
 
