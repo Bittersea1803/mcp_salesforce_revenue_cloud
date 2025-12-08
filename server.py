@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # server.py
 """
 Salesforce Revenue Cloud MCP Server using FastMCP.
@@ -54,8 +55,12 @@ def get_products(product_family: Optional[str] = None) -> str:
         soql_query = "SELECT Id, Name, ProductCode, Description, Family FROM Product2"
         
         if product_family:
-            # Basic SOQL escaping
-            safe_family = product_family.replace("'", "\\'")
+            # SOQL escaping: escape backslashes, single quotes, and filter potentially dangerous characters
+            # Note: simple-salesforce doesn't support parameterized queries, so we must escape manually
+            # Reject strings with wildcards or other SOQL special characters to prevent injection
+            if any(char in product_family for char in ['%', '_', '"', ';', '\n', '\r']):
+                return json.dumps({"status": "error", "message": "Invalid characters in product_family parameter"})
+            safe_family = product_family.replace("\\", "\\\\").replace("'", "\\'")
             soql_query += f" WHERE Family = '{safe_family}'"
         
         soql_query += " LIMIT 20"
@@ -164,7 +169,12 @@ def get_quotes(limit: int = 20) -> str:
     """
     print(f"INFO: get_quotes tool called with limit={limit}")
     
-    # Validate limit
+    # Validate limit - ensure it's an integer in acceptable range
+    try:
+        limit = int(limit)
+    except (ValueError, TypeError):
+        return json.dumps({"status": "error", "message": "Invalid limit parameter: must be an integer"})
+    
     if limit < 1:
         limit = 20
     elif limit > 100:
@@ -173,8 +183,8 @@ def get_quotes(limit: int = 20) -> str:
     try:
         client = get_sf_client()
         
-        # Query Quote object
-        soql_query = f"SELECT Id, Name, Status, TotalPrice, ExpirationDate, OpportunityId FROM Quote LIMIT {limit}"
+        # Query Quote object - limit is validated as int above
+        soql_query = f"SELECT Id, Name, Status, TotalPrice, ExpirationDate, OpportunityId FROM Quote LIMIT {int(limit)}"
         
         print(f"INFO: Executing SOQL query: {soql_query}")
         query_result = client.query_all(soql_query)
@@ -218,7 +228,12 @@ def get_orders(limit: int = 20) -> str:
     """
     print(f"INFO: get_orders tool called with limit={limit}")
     
-    # Validate limit
+    # Validate limit - ensure it's an integer in acceptable range
+    try:
+        limit = int(limit)
+    except (ValueError, TypeError):
+        return json.dumps({"status": "error", "message": "Invalid limit parameter: must be an integer"})
+    
     if limit < 1:
         limit = 20
     elif limit > 100:
@@ -227,8 +242,8 @@ def get_orders(limit: int = 20) -> str:
     try:
         client = get_sf_client()
         
-        # Query Order object
-        soql_query = f"SELECT Id, OrderNumber, Status, TotalAmount, EffectiveDate, AccountId FROM Order LIMIT {limit}"
+        # Query Order object - limit is validated as int above
+        soql_query = f"SELECT Id, OrderNumber, Status, TotalAmount, EffectiveDate, AccountId FROM Order LIMIT {int(limit)}"
         
         print(f"INFO: Executing SOQL query: {soql_query}")
         query_result = client.query_all(soql_query)

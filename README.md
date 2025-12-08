@@ -48,22 +48,36 @@ Before you begin, ensure you have the following:
     ```
 
 3.  **Install dependencies:**
-    (Assuming you have a `requirements.txt` file. If not, create one and list your dependencies like `simple-salesforce`, `google-generativeai`, `python-dotenv` etc.)
     ```bash
     pip install -r requirements.txt
     ```
-    If `requirements.txt` doesn't exist yet, you might need to install common libraries:
-    ```bash
-    pip install python-dotenv simple-salesforce google-generativeai
-    ```
-    *(You'll need to create `requirements.txt` based on your actual project dependencies.)*
 
 4.  **Set up environment variables:**
-    Copy the example environment file `.env.example` (if you create one) or create a new file named `.env` in the root directory of the project. Populate it with your credentials as shown in the Configuration section below.
+    Copy the example environment file and configure your credentials:
+    ```bash
+    cp .env.example .env
+    # Edit .env and add your Salesforce Session ID and Domain URL
     ```
-    cp .env.example .env  # If .env.example exists
-    # or create .env manually
+
+5.  **Test the installation:**
+    ```bash
+    # Test MCP server structure (no Salesforce connection required)
+    python test_mcp_server.py
+    
+    # Test Salesforce authentication (requires valid credentials)
+    python salesforce_auth.py
     ```
+
+## Quick Start
+
+Once you have configured your `.env` file with valid Salesforce credentials:
+
+```bash
+# Run the MCP server
+python server.py
+```
+
+The server will start and listen for MCP protocol connections. To use it with Claude Desktop, see the "Using with Claude Desktop" section below.
 
 ## Configuration
 
