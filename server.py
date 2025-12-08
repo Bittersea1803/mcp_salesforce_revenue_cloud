@@ -184,7 +184,7 @@ def get_quotes(limit: int = 20) -> str:
         client = get_sf_client()
         
         # Query Quote object - limit is validated as int above
-        soql_query = f"SELECT Id, Name, Status, TotalPrice, ExpirationDate, OpportunityId FROM Quote LIMIT {int(limit)}"
+        soql_query = f"SELECT Id, Name, Status, TotalPrice, ExpirationDate, OpportunityId FROM Quote LIMIT {limit}"
         
         print(f"INFO: Executing SOQL query: {soql_query}")
         query_result = client.query_all(soql_query)
@@ -243,7 +243,7 @@ def get_orders(limit: int = 20) -> str:
         client = get_sf_client()
         
         # Query Order object - limit is validated as int above
-        soql_query = f"SELECT Id, OrderNumber, Status, TotalAmount, EffectiveDate, AccountId FROM Order LIMIT {int(limit)}"
+        soql_query = f"SELECT Id, OrderNumber, Status, TotalAmount, EffectiveDate, AccountId FROM Order LIMIT {limit}"
         
         print(f"INFO: Executing SOQL query: {soql_query}")
         query_result = client.query_all(soql_query)
@@ -279,6 +279,9 @@ def query_salesforce(soql: str) -> str:
     """
     Execute a custom SOQL query against Salesforce.
     
+    WARNING: This function executes raw SOQL queries. Use with caution in production environments
+    as it may expose security risks if user input is not properly validated by the caller.
+    
     Args:
         soql: The SOQL query to execute (e.g., "SELECT Id, Name FROM Account LIMIT 10")
     
@@ -286,6 +289,13 @@ def query_salesforce(soql: str) -> str:
         JSON string with query results
     """
     print(f"INFO: query_salesforce tool called with SOQL: {soql}")
+    
+    # Basic validation: ensure query starts with SELECT (read-only)
+    if not soql.strip().upper().startswith("SELECT"):
+        return json.dumps({
+            "status": "error", 
+            "message": "Only SELECT queries are allowed for security reasons"
+        })
     
     try:
         client = get_sf_client()
