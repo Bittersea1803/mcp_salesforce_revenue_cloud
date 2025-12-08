@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "salesforce-revenue-cloud": {
+      "command": "python",
+      "args": [
+        "/absolute/path/to/mcp_salesforce_revenue_cloud/server.py"
+      ],
+      "env": {
+        "SALESFORCE_SESSION_ID": "your_session_id_here",
+        "SALESFORCE_DOMAIN_URL": "https://your-instance.my.salesforce.com"
+      }
+    }
+  }
+}

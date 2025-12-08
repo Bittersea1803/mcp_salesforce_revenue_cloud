@@ -1,0 +1,12 @@
+# legacy-requirements.txt
+# Dependencies for the old Flask-based application (app.py)
+# These are NOT needed for the MCP server (server.py)
+
+Flask>=2.3
+google-generativeai>=0.5.0
+PyYAML>=5.0
+requests>=2.25.0
+python-dotenv>=0.19.0
+simple-salesforce>=1.11.0
+cryptography>=3.4.0
+PyJWT>=2.0.0
